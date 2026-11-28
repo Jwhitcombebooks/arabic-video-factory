@@ -1,0 +1,20 @@
+{
+  "title": "علي مبارك: الرجل الذي ساعد في رسم القاهرة الحديثة",
+  "width": 1280,
+  "height": 720,
+  "voice": {"name": "ar-EG-ShakirNeural", "rate": "-8%", "pitch": "-4Hz"},
+  "publish": {"description": "شخصية منسية من تاريخ مصر: علي باشا مبارك (1823 - 1893).\nالمصدر: ويكيبيديا، مقالة Ali Mubarak.", "tags": ["تاريخ", "مصر", "علي مبارك"], "privacy": "private"},
+  "scenes": [
+    {"text": "اسمه علي مبارك. وُلد سنة ألف وثمانمئة وثلاث وعشرين في قرية برنبال بالدقهلية، لأسرة غير غنية.",
+     "visual": {"camera": "zoom_in", "portrait": {"file": "../assets/ali_mubarak.jpg", "crop": [25, 15, 305, 360], "style": "ink",
+       "credit": {"source_url": "https://commons.wikimedia.org/wiki/File:Ali_Mubarak,_from_his_biography_written_by_Dr_Muhammad_Dorry_Pasha.jpg", "license": "Public domain", "author": "مجهول (من كتاب سيرته)", "likeness": "contemporary"}}}},
+    {"text": "في سنة ألف وثمانمئة وأربع وأربعين، سافر في بعثة إلى فرنسا، ودرس هناك نحو خمس سنوات.",
+     "visual": {"camera": "zoom_out", "portrait": {"file": "../assets/ali_mubarak.jpg", "crop": [25, 15, 305, 360], "style": "ink"}}},
+    {"text": "ثم عاد، وصار أول مصري مسلم يدير المدارس الحكومية، وبعدها وزيرا للتعليم وللأشغال العامة.",
+     "visual": {"camera": "zoom_in", "portrait": {"file": "../assets/ali_mubarak.jpg", "crop": [25, 15, 305, 360], "style": "ink"}}},
+    {"text": "ساعد في رسم شوارع القاهرة الحديثة، وكتب كتابه الكبير، الخطط التوفيقية، في عشرين جزءا.",
+     "visual": {"camera": "zoom_out", "portrait": {"file": "../assets/ali_mubarak.jpg", "crop": [25, 15, 305, 360], "style": "ink"}}},
+    {"text": "وتوفي في القاهرة سنة ألف وثمانمئة وثلاث وتسعين.",
+     "visual": {"camera": "zoom_in", "portrait": {"file": "../assets/ali_mubarak.jpg", "crop": [25, 15, 305, 360], "style": "ink"}}}
+  ]
+}
