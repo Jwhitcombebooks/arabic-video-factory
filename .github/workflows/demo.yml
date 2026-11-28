@@ -1,0 +1,21 @@
+name: demo-video
+on:
+  workflow_dispatch:
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install -r requirements.txt
+      - name: Fetch public-domain portrait from Wikimedia Commons
+        run: python -m vf.portraits "File:Ali Mubarak, from his biography written by Dr Muhammad Dorry Pasha.jpg" assets/ali_mubarak.jpg
+      - name: Run all layers
+        run: python run.py all examples/ali_mubarak.json out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: out/upload_pack/
