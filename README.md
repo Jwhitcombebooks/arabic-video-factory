@@ -48,3 +48,16 @@ Google Colab: افتح `notebooks/colab_demo.ipynb`.
 - Edge TTS is an unofficial client of a Microsoft online service. It can stop working or change terms. Do not rely on it as your only voice option.
 - Use only music, images and facts you have the rights to. Check history and science claims before publishing. YouTube may limit mass-produced repetitive content.
 - Never commit keys. Use environment variables (`YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`).
+
+---
+
+## Real historical figures (portraits) | شخصيات تاريخية حقيقية
+
+- AR: لكل حلقة عن شخصية، نبدأ من أقرب صورة معروفة لها (رسم أو صورة من عصرها)، ونحوّلها لأسلوب حبر بني مع حركة كاميرا وغبار خفيف. المصدر والترخيص يتكتبوا تلقائيا في وصف الفيديو. لو مفيش صورة معروفة، المشهد بيرسم ظلّ بسيط والوصف بيقول إن الرسم تخيلي.
+- EN: each episode about a person starts from the closest known likeness. Use `python -m vf.portraits "File:<name>" assets/x.jpg` to fetch from Wikimedia Commons; only Public domain, CC0, CC BY and CC BY-SA are accepted, and the credit goes into the video description. If no likeness exists, a plain silhouette is drawn and the description says it is imagined. Always re-check the licence on the file page.
+- Example: `examples/ali_mubarak.json` (needs the fetch command above first).
+
+## Run it for free | تشغيل مجاني
+
+- Google Colab (your own account): [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Jwhitcombebooks/arabic-video-factory/blob/main/notebooks/colab_demo.ipynb)
+- GitHub Actions: Actions tab > demo-video > Run workflow. The video is in the run's Artifacts.
