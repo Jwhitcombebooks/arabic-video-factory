@@ -44,7 +44,7 @@ Google Colab: افتح `notebooks/colab_demo.ipynb`.
 
 ## الرخص والمحتوى / Licenses and content
 
-- Code: MIT (see `LICENSE`). Font: SIL OFL (see `fonts/README.md`).
+- Code: MIT (see `LICENSE`). Font: SIL OFL (downloaded on first run, see `fonts/README.md`).
 - Edge TTS is an unofficial client of a Microsoft online service. It can stop working or change terms. Do not rely on it as your only voice option.
 - Use only music, images and facts you have the rights to. Check history and science claims before publishing. YouTube may limit mass-produced repetitive content.
 - Never commit keys. Use environment variables (`YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`).
