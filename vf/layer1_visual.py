@@ -8,6 +8,7 @@ Scene fields (all optional except duration, which can come from timings.json):
   props:      sun moon stars clouds pyramids palms river house
   characters: [{x, action: idle|walk|talk|wave|sit, color, hat: none|turban|cap,
                 dir: 1|-1, walk_to}]
+  portrait:   {file, crop, style, credit} real-likeness scene, see portrait.py
   camera:     zoom_in | zoom_out | pan_left | pan_right | none
 No Arabic text is drawn here on purpose: text belongs to layer 3.
 """
@@ -19,6 +20,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+from . import portrait
 from .common import workdir
 
 SKY = {
@@ -261,7 +263,7 @@ def _camera(img, mode, k, W, H):
 
 
 def run_layer(script, out_dir, timings=None, envelope=None, fps=24, width=1280,
-              height=720, supersample=2, max_seconds=None):
+              height=720, supersample=2, max_seconds=None, base_dir="."):
     out = workdir(out_dir) / "visual"
     out.mkdir(exist_ok=True)
     scenes = script["scenes"]
@@ -294,8 +296,11 @@ def run_layer(script, out_dir, timings=None, envelope=None, fps=24, width=1280,
             if f >= total_frames:
                 break
             t = j / fps
-            img = _scene_frame(cv, v, t, f, env, 1000 + i)
-            img = _camera(img, v.get("camera", "none"), j / max(n - 1, 1), width, height)
+            if "portrait" in v:
+                img = portrait.render(v, t, durs[i], width, height, base_dir, 1000 + i)
+            else:
+                img = _scene_frame(cv, v, t, f, env, 1000 + i)
+                img = _camera(img, v.get("camera", "none"), j / max(n - 1, 1), width, height)
             ff.stdin.write(img.tobytes())
             f += 1
     ff.stdin.close()
