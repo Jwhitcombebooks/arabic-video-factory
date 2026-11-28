@@ -1,0 +1,50 @@
+# video-factory
+
+مصنع فيديو مجاني من أربع طبقات منفصلة: من سكربت عربي كامل إلى فيديو MP4 جاهز.
+A free, modular, four-layer video pipeline: from a full Arabic script to a finished MP4.
+
+## الطبقات / Layers
+
+| # | Layer | ملف / File | ماذا يفعل / What it does |
+|---|-------|-----------|---------------------------|
+| 1 | Visual | `vf/layer1_visual.py` | فيديو صامت بلا صوت وبلا نص: مشاهد ورسوم بسيطة وشخصيات. Silent video, no audio, no text. |
+| 2 | Voice | `vf/layer2_voice.py` | تعليق صوتي عربي بصوت Edge TTS (افتراضي `ar-EG-ShakirNeural`، أبطأ قليلا وأعمق قليلا). Arabic narration + timings + mouth data. |
+| 3 | Captions | `vf/layer3_captions.py` | ترجمة عربية (ASS) تُحرق على الفيديو مع تشكيل الحروف واتجاه RTL. Burned-in Arabic captions. |
+| 4 | Assembly | `vf/layer4_assemble.py` | دمج الصوت والفيديو في `final.mp4` وتجهيز بيانات النشر. Final MP4 + publish metadata. |
+| 5 | Publish | `vf/layer5_publish.py` | حزمة رفع يدوي دائما، ورفع YouTube عبر API اختياري. Manual upload pack, optional YouTube API. |
+
+كل طبقة تعمل وحدها: `python run.py visual|voice|captions|assemble script.json out/` أو `python run.py all script.json out/`.
+
+## تشغيل سريع / Quick start
+
+```bash
+pip install -r requirements.txt     # needs ffmpeg with libass (Colab and most Linux have it)
+python run.py all examples/demo_30s.json out/
+# result: out/final.mp4 and out/upload_pack/
+```
+
+Google Colab: افتح `notebooks/colab_demo.ipynb`.
+
+## شكل السكربت / Script format
+
+ملف JSON واحد: `title`, `voice`, `publish`, و`scenes[]`. لكل مشهد `text` (النص المنطوق) و`visual` (الوقت، العناصر، الشخصيات، حركة الكاميرا). انظر `examples/demo_30s.json`.
+مدة كل مشهد تأتي من طول الصوت تلقائيا.
+
+## ما تم اختباره / What was tested
+
+- FACT: demo of ~23 seconds ran end to end on a 1-CPU Linux sandbox: visual render about 36 s, Arabic captions showed joined letters and correct right-to-left order (checked on frames).
+- Edge TTS sometimes returns no audio on the first try, so the code retries.
+- NOT tested yet: a 5-7 minute episode, Google Colab free runtime limits, YouTube API upload.
+
+## النشر / Publishing, honestly
+
+- المسار المجاني المضمون: حزمة الرفع اليدوي (`out/upload_pack/`) ترفعها من الموبايل.
+- YouTube Data API: free but needs a Google Cloud OAuth client; uploads from a new unverified API project may be limited to private. Check current Google docs before relying on it.
+- TikTok / Instagram: no free upload code here. Use the upload pack.
+
+## الرخص والمحتوى / Licenses and content
+
+- Code: MIT (see `LICENSE`). Font: SIL OFL (see `fonts/README.md`).
+- Edge TTS is an unofficial client of a Microsoft online service. It can stop working or change terms. Do not rely on it as your only voice option.
+- Use only music, images and facts you have the rights to. Check history and science claims before publishing. YouTube may limit mass-produced repetitive content.
+- Never commit keys. Use environment variables (`YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`).
