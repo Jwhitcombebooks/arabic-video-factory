@@ -1,0 +1,9 @@
+out/
+*.mp4
+*.mp3
+*.wav
+__pycache__/
+.env
+*.json.secret
+client_secret*.json
+token*.json
