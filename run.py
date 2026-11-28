@@ -45,7 +45,8 @@ def main():
 
     if a.step in ("all", "visual"):
         layer1_visual.run_layer(script, out, timings=timings, envelope=env, width=W, height=H,
-                                supersample=ss, max_seconds=a.max_seconds)
+                                supersample=ss, max_seconds=a.max_seconds,
+                                base_dir=str(Path(a.script).resolve().parent))
     if a.step in ("all", "captions"):
         layer3_captions.run_layer(timings, out / "visual" / "silent.mp4", out, width=W, height=H)
     if a.step in ("all", "assemble"):
