@@ -5,7 +5,7 @@ Output: <out>/captions/captions.ass and <out>/captions/captioned.mp4 (video only
 
 ffmpeg's libass handles Arabic letter joining and right-to-left order, so the
 text is written as plain Unicode, no manual reshaping.
-Font: Noto Naskh Arabic (SIL Open Font License), shipped in ./fonts.
+Font: Noto Naskh Arabic (SIL Open Font License), downloaded to ./fonts on first run.
 """
 from pathlib import Path
 
@@ -40,7 +40,22 @@ def write_ass(timings, path, width=1280, height=720):
     Path(path).write_text("".join(lines), encoding="utf-8")
 
 
+FONT_URL = "https://github.com/notofonts/notofonts.github.io/raw/main/fonts/NotoNaskhArabic/hinted/ttf/NotoNaskhArabic-%s.ttf"
+
+
+def ensure_fonts(fonts_dir):
+    """Download Noto Naskh Arabic (SIL OFL) once if the fonts folder has no font file."""
+    import urllib.request
+    d = Path(fonts_dir)
+    d.mkdir(parents=True, exist_ok=True)
+    if any(d.glob("*.ttf")):
+        return
+    for style in ("Regular", "Bold"):
+        urllib.request.urlretrieve(FONT_URL % style, str(d / ("NotoNaskhArabic-%s.ttf" % style)))
+
+
 def run_layer(timings, video_path, out_dir, fonts_dir="fonts", width=1280, height=720):
+    ensure_fonts(fonts_dir)
     out = workdir(out_dir) / "captions"
     out.mkdir(exist_ok=True)
     ass = out / "captions.ass"
