@@ -1,0 +1,5 @@
+edge-tts>=7.0
+Pillow>=10.0
+# optional, only for API upload to YouTube:
+# google-api-python-client
+# google-auth
