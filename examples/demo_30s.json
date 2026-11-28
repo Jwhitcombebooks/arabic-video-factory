@@ -1,0 +1,21 @@
+{
+  "title": "تجربة: حكاية قصيرة على ضفاف النيل",
+  "width": 1280,
+  "height": 720,
+  "voice": {"name": "ar-EG-ShakirNeural", "rate": "-8%", "pitch": "-4Hz"},
+  "publish": {"description": "فيديو تجريبي للمصنع. قصة خيالية.", "tags": ["تجربة"], "privacy": "private"},
+  "scenes": [
+    {"text": "في يوم من الأيام، عاش رجل بسيط على ضفاف النيل.",
+     "visual": {"time": "day", "props": ["sun", "clouds", "river", "palms"], "camera": "zoom_in",
+                "characters": [{"x": 60, "action": "talk", "color": "#2e7d6b", "hat": "turban"}]}},
+    {"text": "كان يستيقظ كل صباح مع شروق الشمس، ويبدأ يومه بالأمل.",
+     "visual": {"time": "day", "props": ["sun", "clouds", "pyramids", "palms"], "camera": "pan_right",
+                "characters": [{"x": 30, "action": "walk", "walk_to": 110, "color": "#c0602b", "hat": "turban"}]}},
+    {"text": "وفي المساء، كان يجلس تحت النخلة ويتأمل النجوم.",
+     "visual": {"time": "evening", "props": ["sun", "clouds", "river", "palms", "house"], "camera": "zoom_out",
+                "characters": [{"x": 95, "action": "sit", "color": "#6a4c93", "hat": "turban", "dir": -1}]}},
+    {"text": "وهكذا تعلم أن الصبر مفتاح كل خير.",
+     "visual": {"time": "night", "props": ["moon", "stars", "river", "palms"], "camera": "zoom_in",
+                "characters": [{"x": 80, "action": "talk", "color": "#2e7d6b", "hat": "turban"}]}}
+  ]
+}
