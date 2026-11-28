@@ -29,5 +29,9 @@ def run_layer(script, video_path, narration_path, out_dir, bgm=None, bgm_volume=
     meta.setdefault("description", "")
     meta.setdefault("tags", [])
     meta.setdefault("privacy", "private")
+    from .portrait import credits
+    cr = credits(script)
+    if cr:
+        meta["description"] += "\n\nالصور:\n" + "\n".join(cr)
     (pub / "metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
     return final
