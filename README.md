@@ -30,6 +30,49 @@ Google Colab: افتح `notebooks/colab_demo.ipynb`.
 ملف JSON واحد: `title`, `voice`, `publish`, و`scenes[]`. لكل مشهد `text` (النص المنطوق) و`visual` (الوقت، العناصر، الشخصيات، حركة الكاميرا). انظر `examples/demo_30s.json`.
 مدة كل مشهد تأتي من طول الصوت تلقائيا.
 
+---
+
+## Vertical: Shorts and Reels (9:16) | فيديوهات عمودية
+
+One file feeds both: YouTube Shorts and Facebook Reels take the same vertical MP4.
+ملف واحد يطلع فيديو عمودي واحد يترفع زي ما هو على يوتيوب شورتس وفيسبوك ريلز.
+
+```bash
+python run.py all examples/mo_hospitality_short_vertical.json out/mo1 --seed 1
+python run.py batch scripts/ out/            # one video per JSON, styles rotate by seed
+```
+
+| Field | What it does |
+|-------|--------------|
+| `"format": "vertical"` | 1080x1920, 30 fps, safe areas for the app UI. `"horizontal"` is 1280x720, 24 fps. |
+| `"seed": N` | Picks the palette and the display font, so two videos never look the same. `--seed` overrides it. |
+| `"type": "card"` | Kinetic text card: `kicker`, `headline`, `body`, `items`, `number`, `align`, `motion`. |
+| `"type": "scene"` | The drawn illustration (sky, palms, river, characters) - now composes for 9:16 too. |
+| `voice.name` | Any Edge TTS voice: `en-GB-RyanNeural` (English), `ar-EG-ShakirNeural` (Arabic, default). |
+| `captions` | `words_per_caption`, `upper`, `font`, `size`, `margin`. |
+| `publish` | `title`, `description`, `tags`, `hashtags`, `facebook.caption`, `privacy`. |
+
+Output: `out/<name>/final.mp4` plus `out/<name>/upload_pack/` with `video.mp4`,
+`cover.jpg`, `youtube.txt` (title, description, tags) and `facebook.txt` (Reels
+caption). Same video, two captions.
+
+Safe areas: on 9:16 text stays between 11.5% and 78% of the height and captions
+sit at about 78%, above the Reels/Shorts buttons and caption bar.
+
+**Tested:** a 31 second English vertical sample (6 cards, Egyptian male voice off,
+en-GB voice on, burned captions with word-by-word highlight) rendered end to end
+on a 1-CPU box in about 70 s, checked frame by frame. The 16:9 Arabic demo still
+renders unchanged.
+
+**Not tested:** music (no free library bundled - pass `--bgm FILE` with a track
+you have the rights to), Facebook/TikTok API upload (no free path used here),
+auto-posting and daily scheduling (not built yet), a multi-video batch on the
+free Colab runtime.
+
+**RTL note:** word-by-word colour highlighting only works for Latin text.
+Arabic captions are burned as plain chunks, because inline colour tags make
+libass reorder the words wrongly.
+
 ## ما تم اختباره / What was tested
 
 - FACT: demo of ~23 seconds ran end to end on a 1-CPU Linux sandbox: visual render about 36 s, Arabic captions showed joined letters and correct right-to-left order (checked on frames).

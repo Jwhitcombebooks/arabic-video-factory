@@ -1,0 +1,99 @@
+{
+  "title": "3 things quietly costing your restaurant money",
+  "format": "vertical",
+  "seed": 1,
+  "language": "en",
+  "voice": {
+    "name": "en-GB-RyanNeural",
+    "rate": "+12%",
+    "pitch": "+0Hz",
+    "pause": 0.25
+  },
+  "captions": {
+    "words_per_caption": 4,
+    "upper": true
+  },
+  "publish": {
+    "title": "3 things quietly costing your restaurant money",
+    "description": "Three small systems that stop the leaks: opening and closing checklists, shift cover, and daily numbers. Templates and systems for independent restaurants: https://mo-hospitality.pages.dev",
+    "tags": [
+      "restaurant tips",
+      "restaurant management",
+      "hospitality",
+      "restaurant owner",
+      "checklists"
+    ],
+    "hashtags": [
+      "#RestaurantTips",
+      "#Hospitality",
+      "#RestaurantOwner",
+      "#MoHospitality",
+      "#Shorts"
+    ],
+    "facebook": {
+      "caption": "Three things that quietly cost your restaurant money. Which one is happening in yours?\n\nTemplates and systems for independent restaurants: https://mo-hospitality.pages.dev"
+    },
+    "privacy": "private"
+  },
+  "scenes": [
+    {
+      "type": "card",
+      "text": "Your restaurant is not losing money in the kitchen. It is losing it on paper.",
+      "visual": {
+        "kicker": "MO HOSPITALITY",
+        "headline": "You are not losing money in the kitchen",
+        "body": "You are losing it on paper."
+      }
+    },
+    {
+      "type": "card",
+      "text": "One. Opening and closing run on memory, so something gets skipped.",
+      "visual": {
+        "number": "01",
+        "headline": "Opening runs on memory",
+        "body": "Something gets skipped every week."
+      }
+    },
+    {
+      "type": "card",
+      "text": "Two. Shift cover lives in a group chat. One no-show, short service.",
+      "visual": {
+        "number": "02",
+        "headline": "Shift cover lives in a group chat",
+        "body": "One no-show and service starts short."
+      }
+    },
+    {
+      "type": "card",
+      "text": "Three. Nobody owns the numbers, so the leak shows up at month end.",
+      "visual": {
+        "number": "03",
+        "headline": "Nobody owns the numbers",
+        "body": "The leak shows up at month end."
+      }
+    },
+    {
+      "type": "card",
+      "text": "We build the checklists, the logs and the shift sheets.",
+      "visual": {
+        "kicker": "WHAT WE BUILD",
+        "headline": "Checklists. Logs. Shift sheets.",
+        "body": "Small systems, done properly.",
+        "items": [
+          "Opening and closing",
+          "Shift cover",
+          "Daily numbers"
+        ]
+      }
+    },
+    {
+      "type": "card",
+      "text": "MO Hospitality. Systems for independent restaurants.",
+      "visual": {
+        "kicker": "MO HOSPITALITY",
+        "headline": "Systems for independent restaurants",
+        "body": "mo-hospitality.pages.dev"
+      }
+    }
+  ]
+}

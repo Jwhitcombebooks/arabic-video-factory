@@ -1,26 +1,30 @@
 """Layer 1: silent animated video (no audio, no text).
 
-Flat-style 2D scenes drawn with Pillow: sky, sun/moon, clouds, pyramids,
-palms, river, houses and simple characters. Frames are piped to ffmpeg.
+Three scene types:
+  * illustration (default): flat 2D scenes drawn with Pillow - sky, sun/moon,
+    clouds, pyramids, palms, river, houses, simple characters.
+  * card: kinetic text cards (vf/cards.py) - the vertical-first type.
+  * portrait: a real likeness, stylised (vf/portrait.py).
 
-Scene fields (all optional except duration, which can come from timings.json):
+Illustration fields (all optional except duration, which can come from timings.json):
   time:       day | evening | night
   props:      sun moon stars clouds pyramids palms river house
   characters: [{x, action: idle|walk|talk|wave|sit, color, hat: none|turban|cap,
                 dir: 1|-1, walk_to}]
-  portrait:   {file, crop, style, credit} real-likeness scene, see portrait.py
   camera:     zoom_in | zoom_out | pan_left | pan_right | none
-No Arabic text is drawn here on purpose: text belongs to layer 3.
+No text is drawn here on purpose: text belongs to layer 3.
+
+The drawing grid is 100 units tall and as wide as the frame needs, so the same
+scene code composes for 16:9 and for 9:16 (vertical Shorts/Reels).
 """
 import json
 import math
 import random
 import subprocess
-from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from . import portrait
+from . import cards, portrait, style as style_mod
 from .common import workdir
 
 SKY = {
@@ -45,11 +49,13 @@ def _hex(c, default):
 
 
 class Canvas:
-    """Draws in 'units' where the frame height is 100 units."""
+    """Draws in 'units' where the frame height is 100 units and the width is uw."""
 
     def __init__(self, w, h, ss):
         self.W, self.H, self.ss = w * ss, h * ss, ss
         self.u = self.H / 100.0
+        self.uw = 100.0 * w / h
+        self.ps = min(1.0, self.uw / 178.0)      # prop scale for narrow frames
         self.img = Image.new("RGB", (self.W, self.H))
         self.d = ImageDraw.Draw(self.img)
 
@@ -87,8 +93,9 @@ def _sky(cv, tm):
 
 def _clouds(cv, t, tm, rnd):
     col = (255, 255, 255) if tm == "day" else ((235, 200, 190) if tm == "evening" else (70, 80, 120))
+    span = cv.uw + 40
     for k in range(4):
-        x = (rnd.random() * 220 + t * (2.0 + k * 0.7)) % 240 - 30
+        x = (rnd.random() * span + t * (2.0 + k * 0.7)) % span - 20
         y = 10 + rnd.random() * 22
         s = 0.8 + rnd.random() * 0.8
         for dx, dy, r in ((0, 0, 6), (6, 1, 7), (13, 0, 5.5), (6, -3, 5)):
@@ -97,28 +104,32 @@ def _clouds(cv, t, tm, rnd):
 
 def _sun_moon(cv, tm, which):
     if which == "sun":
-        x, y = (140, 20) if tm == "day" else (120, 50)
+        x, y = (cv.uw * 0.79, 20) if tm == "day" else (cv.uw * 0.70, 50)
         col = (255, 220, 90) if tm == "day" else (255, 150, 80)
         cv.ell(x, y, 11, 11, _mix(col, (255, 255, 255), 0.35))
         cv.ell(x, y, 8, 8, col)
     else:
-        cv.ell(135, 20, 8, 8, (245, 245, 225))
-        cv.ell(139, 18, 7, 7, SKY["night"][0])
+        x = cv.uw * 0.76
+        cv.ell(x, 20, 8, 8, (245, 245, 225))
+        cv.ell(x + 4, 18, 7, 7, SKY["night"][0])
 
 
 def _stars(cv, t, rnd):
     for _ in range(60):
-        x, y = rnd.random() * 178, rnd.random() * 50
+        x, y = rnd.random() * cv.uw, rnd.random() * 50
         tw = 0.5 + 0.5 * math.sin(t * 2 + x)
         r = 0.2 + 0.25 * tw
         cv.ell(x, y, r, r, (255, 255, 230))
 
 
 def _pyramids(cv, tm):
+    ps = cv.ps
     base = 66
     light = _mix(SAND[tm], (255, 255, 255), 0.1)
     dark = _mix(SAND[tm], (0, 0, 0), 0.25)
-    for cx, h, w in ((118, 34, 30), (145, 24, 22), (95, 17, 15)):
+    c0 = cv.uw * 0.66
+    for dx, h, w in ((0, 34, 30), (27, 24, 22), (-23, 17, 15)):
+        cx, h, w = c0 + dx * ps, h * ps, w * ps
         cv.poly([(cx - w, base), (cx, base - h), (cx, base)], light)
         cv.poly([(cx, base - h), (cx + w, base), (cx, base)], dark)
 
@@ -133,7 +144,7 @@ def _palm(cv, x, base, h, t, tm, flip=1):
     cv.line(pts[1], pts[2], 1.4, trunk)
     for k in range(7):
         a = math.radians(-160 + k * 50) + math.sin(t * 1.5 + k) * 0.06
-        L = 11
+        L = 11 * max(0.6, min(1.0, h / 30.0))
         tip = (top[0] + math.cos(a) * L, top[1] + math.sin(a) * L * 0.6 + 4)
         mid = (top[0] + math.cos(a) * L * 0.55, top[1] + math.sin(a) * L * 0.55 - 1.5)
         cv.line(top, mid, 1.3, leaf)
@@ -141,21 +152,24 @@ def _palm(cv, x, base, h, t, tm, flip=1):
 
 
 def _river(cv, t, tm):
-    cv.rect(0, 60, 178, 72, WATER[tm])
+    cv.rect(0, 60, cv.uw, 72, WATER[tm])
     wl = _mix(WATER[tm], (255, 255, 255), 0.35)
+    span = cv.uw + 12
     for row in range(3):
-        for k in range(12):
-            x = (k * 16 + t * (6 + row * 2) + row * 5) % 190 - 6
+        for k in range(int(cv.uw / 16) + 2):
+            x = (k * 16 + t * (6 + row * 2) + row * 5) % span - 6
             y = 62.5 + row * 3.2
             cv.line((x, y), (x + 5, y), 0.35, wl)
 
 
 def _house(cv, tm):
     wall = _mix((230, 215, 190), (0, 0, 0), 0.35 if tm == "night" else 0.0)
-    cv.rect(10, 52, 42, 76, wall)
-    cv.rect(10, 50, 42, 53, _mix(wall, (0, 0, 0), 0.2))
-    cv.rect(22, 62, 30, 76, (110, 75, 50))
-    cv.rect(14, 57, 19, 62, (255, 220, 140) if tm == "night" else (130, 180, 215))
+    x0, x1 = cv.uw * 0.055, cv.uw * 0.235
+    cv.rect(x0, 52, x1, 76, wall)
+    cv.rect(x0, 50, x1, 53, _mix(wall, (0, 0, 0), 0.2))
+    cv.rect(x0 + (x1 - x0) * 0.38, 62, x0 + (x1 - x0) * 0.62, 76, (110, 75, 50))
+    cv.rect(x0 + (x1 - x0) * 0.12, 57, x0 + (x1 - x0) * 0.28, 62,
+            (255, 220, 140) if tm == "night" else (130, 180, 215))
 
 
 def _draw_char(cv, cx, gy, t, action, mouth, color, hat, d):
@@ -216,19 +230,23 @@ def _scene_frame(cv, sc, t, f_global, env, rnd_seed):
         _clouds(cv, t, tm, rnd)
     if "pyramids" in props:
         _pyramids(cv, tm)
-    cv.rect(0, 72, 178, 100, SAND[tm])
+    cv.rect(0, 72, cv.uw, 100, SAND[tm])
     if "river" in props:
         _river(cv, t, tm)
     if "house" in props:
         _house(cv, tm)
     if "palms" in props:
-        _palm(cv, 160, 80, 30, t, tm, -1)
-        _palm(cv, 150, 78, 24, t + 1, tm, 1)
+        ps = cv.ps
+        _palm(cv, cv.uw - 18 * ps, 80, 30 * ps, t, tm, -1)
+        _palm(cv, cv.uw - 28 * ps, 78, 24 * ps, t + 1, tm, 1)
     for ch in sc.get("characters", []):
         x = ch.get("x", 50)
+        if x > cv.uw:                       # landscape coordinates on a narrow frame
+            x = x * cv.uw / 178.0
         if ch.get("action") == "walk" and "walk_to" in ch:
             k = min(t / max(sc["_dur"], 0.1), 1.0)
-            x = x + (ch["walk_to"] - x) * k
+            to = ch["walk_to"] * (cv.uw / 178.0 if ch["walk_to"] > cv.uw else 1.0)
+            x = x + (to - x) * k
         d = ch.get("dir", 1)
         if ch.get("action") == "walk" and "walk_to" in ch:
             d = 1 if ch["walk_to"] >= ch.get("x", 50) else -1
@@ -263,9 +281,10 @@ def _camera(img, mode, k, W, H):
 
 
 def run_layer(script, out_dir, timings=None, envelope=None, fps=24, width=1280,
-              height=720, supersample=2, max_seconds=None, base_dir="."):
+              height=720, supersample=2, max_seconds=None, base_dir=".", style=None):
     out = workdir(out_dir) / "visual"
     out.mkdir(exist_ok=True)
+    st = style or style_mod.resolve(script, fonts_dir="fonts")
     scenes = script["scenes"]
     durs = []
     for i, sc in enumerate(scenes):
@@ -292,11 +311,16 @@ def run_layer(script, out_dir, timings=None, envelope=None, fps=24, width=1280,
         v = dict(sc.get("visual", {}))
         v["_dur"] = durs[i]
         n = int(round(durs[i] * fps))
+        kind = sc.get("type") or ("card" if ("headline" in v or "kicker" in v) else "scene")
         for j in range(n):
             if f >= total_frames:
                 break
             t = j / fps
-            if "portrait" in v:
+            if kind == "card":
+                img = cards.render(sc, t, durs[i], width * supersample, height * supersample, st, env, i)
+                if supersample != 1:
+                    img = img.resize((width, height), Image.LANCZOS)
+            elif "portrait" in v:
                 img = portrait.render(v, t, durs[i], width, height, base_dir, 1000 + i)
             else:
                 img = _scene_frame(cv, v, t, f, env, 1000 + i)
@@ -306,6 +330,8 @@ def run_layer(script, out_dir, timings=None, envelope=None, fps=24, width=1280,
     ff.stdin.close()
     if ff.wait() != 0:
         raise RuntimeError("ffmpeg failed while encoding the silent video")
-    meta = {"frames": f, "fps": fps, "seconds": round(f / fps, 2), "audio": False}
-    (out / "meta.json").write_text(json.dumps(meta))
+    meta = {"frames": f, "fps": fps, "seconds": round(f / fps, 2), "audio": False,
+            "width": width, "height": height, "style": {"palette": st["palette"].get("name"),
+                                                        "font": st["display_font"]["family"]}}
+    (out / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
     return silent

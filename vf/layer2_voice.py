@@ -47,19 +47,27 @@ async def _synth(text, voice, rate, pitch, mp3_path, tries=6):
     raise RuntimeError("Edge TTS failed after %d tries: %s" % (tries, last))
 
 
-def _chunks(words, dur, text):
-    """Group words into caption chunks. Fall back to even split if no word timing."""
+def _chunks(words, dur, text, per_chunk=WORDS_PER_CAPTION):
+    """Group words into caption chunks, keeping per-word times for word-by-word highlight."""
     if not words:
         ws = text.split()
         n = max(len(ws), 1)
         words = [{"t": dur * i / n, "d": dur / n, "w": w} for i, w in enumerate(ws)]
     out = []
-    for i in range(0, len(words), WORDS_PER_CAPTION):
-        g = words[i:i + WORDS_PER_CAPTION]
+    for i in range(0, len(words), per_chunk):
+        g = words[i:i + per_chunk]
         start = g[0]["t"]
-        nxt = words[i + WORDS_PER_CAPTION]["t"] if i + WORDS_PER_CAPTION < len(words) else dur
+        nxt = words[i + per_chunk]["t"] if i + per_chunk < len(words) else dur
         out.append({"start": start, "end": max(nxt, start + 0.3),
-                    "text": " ".join(w["w"] for w in g)})
+                    "text": " ".join(w["w"] for w in g),
+                    "words": [{"t": w["t"], "d": w["d"], "w": w["w"]} for w in g]})
+    # a single orphan word at the end of a scene reads badly: fold it into the previous chunk
+    if len(out) > 1 and len(out[-1]["words"]) < 2:
+        last = out.pop()
+        prev = out[-1]
+        prev["text"] = (prev["text"] + " " + last["text"]).strip()
+        prev["words"] = prev["words"] + last["words"]
+        prev["end"] = last["end"]
     return out
 
 
@@ -86,6 +94,8 @@ def run_layer(script, out_dir, fps=24):
     voice = v.get("name", DEFAULT_VOICE)
     rate = v.get("rate", DEFAULT_RATE)
     pitch = v.get("pitch", DEFAULT_PITCH)
+    pause = float(v.get("pause", PAUSE))
+    per_chunk = int((script.get("captions") or {}).get("words_per_caption", WORDS_PER_CAPTION))
 
     scene_files, scenes_t = [], []
     t = 0.0
@@ -95,16 +105,17 @@ def run_layer(script, out_dir, fps=24):
         dur = audio_duration(p)
         scene_files.append(p)
         scenes_t.append({"index": i, "start": round(t, 3), "audio": round(dur, 3),
-                         "duration": round(dur + PAUSE, 3),
+                         "duration": round(dur + pause, 3),
                          "captions": [dict(c, start=round(c["start"] + t, 3),
-                                           end=round(c["end"] + t, 3))
-                                      for c in _chunks(words, dur, sc["text"])]})
-        t += dur + PAUSE
+                                           end=round(c["end"] + t, 3),
+                                           words=[dict(w, t=round(w["t"] + t, 3)) for w in c["words"]])
+                                      for c in _chunks(words, dur, sc["text"], per_chunk)]})
+        t += dur + pause
 
     # concat with a short pause after every scene
     sil = out / "pause.mp3"
     run(["ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono",
-         "-t", str(PAUSE), "-q:a", "9", str(sil)])
+         "-t", str(pause), "-q:a", "9", str(sil)])
     lst = out / "list.txt"
     with open(lst, "w") as f:
         for p in scene_files:
